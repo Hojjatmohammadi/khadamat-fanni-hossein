@@ -31,6 +31,7 @@ import 'accounting/accounting_engine.dart';
 import 'invoice/invoice_number_allocator.dart';
 import 'invoice/invoice_print_data.dart';
 import 'invoice/invoice_pdf_image_paginator.dart';
+import 'search/search_normalizer.dart';
 
 const _dailyBackupTask = 'khadamatDailyLocalBackup';
 final FlutterLocalNotificationsPlugin _checkNotifications =
@@ -2990,9 +2991,11 @@ Future<void> _showScopedSearch(
   await showDialog<void>(context: context, builder: (dialogContext) => Directionality(
     textDirection: TextDirection.rtl,
     child: StatefulBuilder(builder: (dialogContext, refresh) {
-      final query = controller.text.trim().toLowerCase();
+      final query = normalizeSearchText(controller.text);
       final filtered = query.isEmpty ? <({String section, Map<String, String> data})>[] : records.where((r) {
-        final text = '${r.section} ${r.data.entries.map((e) => '${e.key} ${e.value}').join(' ')}'.toLowerCase();
+        final text = normalizeSearchText(
+          '${r.section} ${r.data.entries.map((e) => '${e.key} ${e.value}').join(' ')}',
+        );
         return text.contains(query);
       }).toList();
       return AlertDialog(
